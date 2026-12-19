@@ -306,6 +306,13 @@ The report covers:
 - Investigation limitations
 
 **[View Full SOC Incident Investigation Report](./incident-report.md)**
+### Reusable SPL Detection Queries
+
+This repository includes reusable SPL queries for Windows authentication monitoring, brute-force detection, source IP investigation, and account-level analysis.
+
+**[View SPL Detection and Investigation Queries](./queries/splunk-detection-queries.md)**
+
+
 
 ## 13. Future Improvements
 
