@@ -42,7 +42,7 @@ The objective was to analyze Windows authentication logs, identify suspicious lo
 1. Data ingestion and log analysis
 2. Failed authentication event identification
 3. Source IP analysis
-4. Time-based event correlation
+4. Time-based event analysis
 5. Threshold-based brute-force detection
 6. Authentication activity investigation
 7. Dashboard visualization
@@ -63,7 +63,7 @@ The query returned 31 failed authentication events.
 
 ### Investigation Evidence
 
-![Failed Authentication Event Investigation](brute%20force%20investigation.png)
+![Failed Authentication Investigation](screenshots/brute%20force%20investigation.png)
 
 ## 2. Failed Login Analysis by Source IP
 
@@ -89,11 +89,13 @@ The source IP address 192.168.1.50 generated the highest number of failed authen
 
 ### Query Results
 
-![Failed Login Counts by Source IP](01-Failed-Login-Events.png)
+![Failed Login Attempts by Source IP](screenshots/01-Failed-Login-Events.png)
 
 ### Failed Login Visualization
 
-![Failed Login Visualization](03-Failed-Login-Bar-Chart.png)
+![Failed Login Bar Chart](screenshots/03-Failed-Login-Bar-Chart.png)
+
+The visualization provides a comparison of failed authentication attempts across four source IP addresses.
 
 ## 3. Failed Authentication Activity Over Time
 
@@ -105,6 +107,8 @@ index=main sourcetype=csv EventCode=4625
 ```
 
 This visualization helps identify authentication failure spikes and periods of potentially suspicious activity.
+
+The time-series visualization is included in the SOC Security Monitoring Dashboard presented in Section 6.
 
 ## 4. Potential Brute-Force Detection
 
@@ -142,7 +146,7 @@ These results represent potential brute-force activity requiring further investi
 
 ### Detection Evidence
 
-![Brute-Force Detection Query Results](02-Failed-Logins-By-IP.png)
+![Brute-Force Detection Query Results](screenshots/02-Failed-Logins-By-IP.png)
 
 ## 5. Authentication Event Correlation
 
@@ -156,6 +160,13 @@ Further investigation focused on authentication activity associated with the fol
 | Observed Activity | Repeated failures followed by successful authentication |
 | Investigation Date | November 15, 2026 |
 
+### Authentication Timeline
+
+| Observed Time | Authentication Activity |
+|---|---|
+| 10:01 AM - 10:11 AM | 11 visible failed authentication events |
+| 10:12 AM | Successful authentication |
+
 The authentication event screenshot shows 11 visible consecutive failed login events followed by a successful login involving the same source IP address, account, and destination host.
 
 The aggregate search separately reports 12 failed authentication events associated with this source IP address.
@@ -166,7 +177,7 @@ However, successful authentication following repeated failures does not independ
 
 ### Authentication Investigation Evidence
 
-![Failed Logins Followed by Successful Authentication](login%20event%20investigation.png)
+![Failed Logins Followed by Successful Authentication](screenshots/login%20event%20investigation.png)
 
 ## 6. SOC Security Monitoring Dashboard
 
@@ -174,18 +185,22 @@ A centralized Splunk dashboard was developed to visualize authentication activit
 
 ### Dashboard Panels
 
-1. Failed Login Attempts by Source IP
-2. Failed Login Attempts Over Time
-3. Successful vs Failed Login Attempts
-4. Potential Brute-Force Attack Detection
+| Panel | Purpose |
+|---|---|
+| Failed Login Attempts by Source IP | Identify sources generating repeated authentication failures |
+| Failed Login Attempts Over Time | Identify authentication failure spikes |
+| Successful vs Failed Login Attempts | Compare authentication outcomes |
+| Potential Brute-Force Attack Detection | Display threshold-matching authentication patterns |
 
 ### SOC Monitoring Dashboard
 
-![SOC Monitoring Dashboard](SOC%20Dashboard.png)
+![SOC Monitoring Dashboard](screenshots/SOC%20Dashboard.png)
 
 ### Final Detection Dashboard
 
-![Final Detection Dashboard](07-Final-Detection-Dashboard.png)
+![Final Detection Dashboard](screenshots/07-Final-Detection-Dashboard.png)
+
+The dashboard provides a centralized view of authentication activity, supporting initial investigation and SOC alert triage.
 
 ## 7. MITRE ATT&CK Mapping
 
@@ -202,12 +217,17 @@ The observed authentication failure pattern is consistent with potential brute-f
 
 This mapping represents a possible adversary technique and does not confirm malicious intent.
 
-Reference: [MITRE ATT&CK - Brute Force](https://attack.mitre.org/techniques/T1110/)
+### References
+
+- [MITRE ATT&CK - Credential Access (TA0006)](https://attack.mitre.org/tactics/TA0006/)
+- [MITRE ATT&CK - Brute Force (T1110)](https://attack.mitre.org/techniques/T1110/)
+- [MITRE ATT&CK - Password Guessing (T1110.001)](https://attack.mitre.org/techniques/T1110/001/)
 
 ## 8. SOC Incident Triage
 
 | Investigation Field | Assessment |
 |---|---|
+| Incident ID | SOC-LAB-001 |
 | Alert Name | Potential Brute-Force Activity |
 | Alert Category | Suspicious Authentication |
 | Suggested Severity | Medium |
@@ -217,6 +237,7 @@ Reference: [MITRE ATT&CK - Brute Force](https://attack.mitre.org/techniques/T111
 | Destination Host | WIN-SERVER01 |
 | Classification | Suspicious Activity |
 | Account Compromise | Not Confirmed |
+| Investigation Status | Initial Triage Completed |
 | Recommended Action | Further Investigation |
 
 ### Severity Justification
@@ -266,7 +287,27 @@ Additional context is required before classifying authentication activity as mal
 - The exact event timeline and time-bucket counts require reconciliation against the original CSV dataset.
 - The available evidence does not confirm unauthorized account access.
 
-## 12. Future Improvements
+## 12. SOC Incident Investigation Report
+
+A structured SOC Level 1 investigation report was developed to document the findings of this simulated security investigation.
+
+The report covers:
+
+- Incident information
+- Executive summary
+- Detection methodology
+- Authentication event investigation
+- Evidence analysis
+- Incident timeline
+- MITRE ATT&CK mapping
+- Severity assessment
+- Potential false positives
+- Recommended response actions
+- Investigation limitations
+
+**[View Full SOC Incident Investigation Report](./incident-report.md)**
+
+## 13. Future Improvements
 
 - Validate event timestamps against the original dataset.
 - Implement rolling-window authentication detection.
@@ -274,9 +315,9 @@ Additional context is required before classifying authentication activity as mal
 - Configure scheduled Splunk alerts.
 - Incorporate additional Windows authentication and endpoint telemetry.
 - Tune detection thresholds to reduce false positives.
-- Develop a structured SOC incident report.
+- Expand incident investigation and escalation workflows.
 
-## 13. Skills Demonstrated
+## 14. Skills Demonstrated
 
 - Security Information and Event Management (SIEM)
 - Splunk Search Processing Language (SPL)
@@ -289,20 +330,41 @@ Additional context is required before classifying authentication activity as mal
 - SOC Alert Triage
 - MITRE ATT&CK Mapping
 - Security Dashboard Development
-- Investigation Documentation
+- Security Investigation Documentation
+- Incident Reporting
+
+## Repository Structure
+
+```text
+Splunk-SOC-Brute-Force-Detection/
+├── README.md
+├── incident-report.md
+└── screenshots/
+    ├── 01-Failed-Login-Events.png
+    ├── 02-Failed-Logins-By-IP.png
+    ├── 03-Failed-Login-Bar-Chart.png
+    ├── 07-Final-Detection-Dashboard.png
+    ├── SOC Dashboard.png
+    ├── brute force investigation.png
+    └── login event investigation.png
+```
+
+The repository contains project documentation, investigation evidence, dashboard screenshots, and a structured SOC incident investigation report.
 
 ## Project Outcome
 
-This project demonstrates foundational SOC Analyst Level 1 capabilities through hands-on authentication log analysis, SPL queries, suspicious activity investigation, threshold-based detection, and dashboard development.
+This project demonstrates foundational SOC Analyst Level 1 capabilities through hands-on authentication log analysis, SPL queries, suspicious activity investigation, threshold-based detection, dashboard development, and incident reporting.
 
 ### Key Results
 
 - Analyzed 31 failed authentication events.
 - Identified four source IP addresses associated with failed logins.
 - Identified five threshold-matching detection groups.
+- Identified 25 failed authentication events within threshold-matching groups.
 - Investigated repeated authentication failures followed by a successful login.
 - Developed a four-panel SOC security monitoring dashboard.
-- Documented potential threats, detection limitations, and recommended response actions.
+- Documented investigation findings in a structured SOC incident report.
+- Mapped potential adversary behavior to the MITRE ATT&CK framework.
 
 ## Disclaimer
 
@@ -319,13 +381,11 @@ Auburn University at Montgomery
 
 Aspiring SOC Analyst | Cybersecurity | Security Monitoring | Threat Detection
 
+### Professional Links
+
 - [Portfolio](https://fhariyaz0802-dev.github.io/portfolio-site/)
+- [LinkedIn](https://www.linkedin.com/in/fhariyazunnisa/)
 - [GitHub](https://github.com/fhariyaz0802-dev)
 - [TryHackMe](https://tryhackme.com/p/fhariyazabdul)
-- ## SOC Incident Investigation Report
-
-A structured SOC Level 1 investigation report documenting suspicious authentication activity, evidence analysis, incident triage, MITRE ATT&CK mapping, severity assessment, and recommended response actions in a simulated lab environment.
-
-[View Full SOC Incident Investigation Report](./incident-report.md)
 
 
