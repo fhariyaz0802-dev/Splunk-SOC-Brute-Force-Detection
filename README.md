@@ -322,5 +322,10 @@ Aspiring SOC Analyst | Cybersecurity | Security Monitoring | Threat Detection
 - [Portfolio](https://fhariyaz0802-dev.github.io/portfolio-site/)
 - [GitHub](https://github.com/fhariyaz0802-dev)
 - [TryHackMe](https://tryhackme.com/p/fhariyazabdul)
+- ## SOC Incident Investigation Report
+
+A structured SOC Level 1 investigation report documenting suspicious authentication activity, evidence analysis, incident triage, MITRE ATT&CK mapping, severity assessment, and recommended response actions in a simulated lab environment.
+
+[View Full SOC Incident Investigation Report](./incident-report.md)
 
 
