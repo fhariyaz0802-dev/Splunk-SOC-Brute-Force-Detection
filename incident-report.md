@@ -1,71 +1,89 @@
 # SOC Incident Investigation Report
 
-## Potential Brute-Force Activity Followed by Successful Authentication
+## Potential Brute-Force Authentication Activity
 
 ## 1. Incident Information
 
-| Field | Details |
+| Incident Field | Details |
 |---|---|
 | Incident ID | SOC-LAB-001 |
+| Incident Name | Potential Brute-Force Authentication Activity |
+| Investigation Date | November 15, 2026 |
 | Analyst | Fhariyazunnisa Abdul |
-| Event Date | November 15, 2026 |
-| Detection Platform | Splunk Enterprise 10.6.1.1 |
-| Incident Category | Suspicious Authentication |
+| Analyst Role | SOC Analyst Level 1 - Simulated Lab |
+| Detection Platform | Splunk Enterprise |
+| Data Source | Windows Authentication Logs - CSV Dataset |
+| Incident Category | Suspicious Authentication Activity |
 | Suggested Severity | Medium |
-| Investigation Priority | High |
+| Investigation Priority | High for the admin account |
+| Investigation Status | Initial Triage Completed |
+| Classification | Suspicious Activity |
+| Account Compromise | Not Confirmed |
 | Environment | Simulated Cybersecurity Home Lab |
-| Status | Initial Triage Completed |
-| Disposition | Further Investigation Recommended |
 
 ## 2. Executive Summary
 
-A simulated security investigation was conducted using Splunk Enterprise to identify suspicious Windows authentication activity and potential brute-force attacks.
+During a simulated SOC monitoring investigation using Splunk Enterprise, repeated Windows authentication failures were identified across multiple source IP addresses and user accounts.
 
-Analysis identified 31 failed authentication events associated with four source IP addresses. The source IP address 192.168.1.50 generated the highest number of failed authentication attempts.
+A total of 31 failed authentication events were identified across four source IP addresses.
 
-Further investigation identified repeated failed login attempts followed by successful authentication involving the admin account on WIN-SERVER01.
+The source IP address 192.168.1.50 generated the highest number of failed authentication events and was prioritized for further investigation.
 
-The observed behavior is consistent with potential password-guessing activity. However, the available evidence does not confirm unauthorized access or account compromise.
+Threshold-based detection identified five groups of repeated authentication failures within fixed five-minute intervals.
+
+Further investigation identified repeated failed authentication attempts followed by successful authentication involving the admin account on WIN-SERVER01.
+
+The observed activity is consistent with potential brute-force or password-guessing behavior.
+
+However, the available evidence does not independently confirm unauthorized access or account compromise.
 
 ## 3. Investigation Objectives
 
-- Identify failed Windows authentication events.
-- Investigate suspicious source IP addresses.
-- Identify repeated authentication failures.
-- Apply threshold-based brute-force detection.
-- Investigate successful authentication following repeated failures.
+- Identify suspicious authentication activity.
+- Analyze Windows failed authentication events.
+- Identify source IP addresses associated with repeated failures.
+- Investigate affected user accounts.
+- Detect potential brute-force authentication patterns.
+- Correlate failed and successful authentication activity.
 - Assess potential security risks.
+- Map observed activity to MITRE ATT&CK.
 - Document findings and recommended response actions.
 
-## 4. Investigation Environment
+## 4. Tools and Technologies
 
-| Component | Description |
-|---|---|
-| SIEM Platform | Splunk Enterprise |
-| Query Language | SPL |
-| Data Source | CSV-based Windows authentication dataset |
-| Failed Authentication Event | Windows Event ID 4625 |
-| Investigation Method | Log Analysis and Event Correlation |
-| Detection Method | Threshold-Based Detection |
+- Splunk Enterprise
+- Search Processing Language (SPL)
+- Windows Authentication Logs
+- Windows Security Event ID 4625
+- CSV Log Analysis
+- Security Dashboard Visualization
+- MITRE ATT&CK Framework
 
-## 5. Detection and Investigation Methodology
-
-### 5.1 Failed Authentication Event Analysis
+## 5. Initial Alert Detection
 
 Windows Security Event ID 4625 represents a failed account logon.
 
-The following SPL query was used to investigate failed authentication events.
+The following SPL query was used to identify failed authentication events.
 
 ```spl
 index=main sourcetype=csv EventCode=4625
 | table _time Account_Name Source_Network_Address ComputerName
 ```
 
-Result: 31 failed authentication events.
+### Investigation Findings
 
-![Failed Authentication Events](brute%20force%20investigation.png)
+- Total failed authentication events: 31
+- Multiple source IP addresses were identified.
+- Multiple user accounts experienced authentication failures.
+- Repeated authentication failures required further investigation.
 
-### 5.2 Source IP Analysis
+### Evidence 01 - Failed Authentication Events
+
+![Failed Authentication Events](screenshots/brute%20force%20investigation.png)
+
+## 6. Source IP Investigation
+
+The following SPL query was used to identify source IP addresses generating repeated authentication failures.
 
 ```spl
 index=main sourcetype=csv EventCode=4625
@@ -73,30 +91,46 @@ index=main sourcetype=csv EventCode=4625
 | sort - Failed_Attempts
 ```
 
+### Investigation Results
+
 | Source IP Address | Failed Attempts |
 |---|---:|
 | 192.168.1.50 | 12 |
 | 192.168.1.77 | 8 |
 | 192.168.1.88 | 6 |
 | 192.168.1.60 | 5 |
-| Total | 31 |
+| **Total** | **31** |
 
-The source IP address 192.168.1.50 was prioritized because it generated the highest number of failed authentication attempts.
+The source IP address 192.168.1.50 generated the highest number of failed authentication events.
 
-![Failed Login Counts by Source IP](01-Failed-Login-Events.png)
+This source was prioritized for additional investigation.
 
-![Failed Login Visualization](03-Failed-Login-Bar-Chart.png)
+### Evidence 02 - Failed Login Counts by Source IP
 
-### 5.3 Time-Based Authentication Analysis
+![Failed Login Counts by Source IP](screenshots/01-Failed-Login-Events.png)
+
+### Evidence 03 - Failed Login Visualization
+
+![Failed Login Visualization](screenshots/03-Failed-Login-Bar-Chart.png)
+
+## 7. Time-Based Authentication Analysis
+
+The following SPL query was used to analyze authentication failures over time.
 
 ```spl
 index=main sourcetype=csv EventCode=4625
 | timechart span=5m count as Failed_Logins
 ```
 
-This query visualizes failed authentication activity in five-minute intervals to identify suspicious spikes.
+Time-based analysis supports the identification of authentication failure spikes and periods of potentially suspicious activity.
 
-### 5.4 Brute-Force Detection
+The resulting visualization is included in the SOC monitoring dashboard.
+
+## 8. Potential Brute-Force Detection
+
+A threshold-based detection query was used to identify repeated authentication failures associated with the same source IP address and user account.
+
+### Detection Query
 
 ```spl
 index=main sourcetype=csv EventCode=4625
@@ -106,76 +140,117 @@ index=main sourcetype=csv EventCode=4625
 | sort - Failed_Attempts
 ```
 
-Detection criteria:
+### Detection Criteria
 
-- Five or more failed authentication attempts.
-- Fixed five-minute time intervals.
-- Events grouped by source IP address and account name.
+| Detection Field | Configuration |
+|---|---|
+| Event ID | 4625 |
+| Event Type | Failed Authentication |
+| Threshold | Five or more failed attempts |
+| Time Interval | Fixed five-minute buckets |
+| Grouping | Source IP address and account name |
+| Detection Category | Potential Brute-Force Activity |
 
 ### Detection Results
 
-| Source IP | Account | Matching Groups |
+| Source IP Address | User Account | Matching Groups |
 |---|---|---:|
 | 192.168.1.50 | admin | 2 |
 | 192.168.1.60 | jane | 1 |
 | 192.168.1.77 | administrator | 1 |
 | 192.168.1.88 | service_account | 1 |
-| Total | | 5 |
+| **Total** | | **5** |
 
-The detection query returned five threshold-matching groups containing 25 failed authentication events.
+The detection query identified five threshold-matching groups requiring further investigation.
 
-These results identify suspicious patterns requiring further investigation rather than confirmed attacks.
+These groups represent potentially suspicious authentication patterns rather than confirmed attacks.
 
-![Brute-Force Detection Results](02-Failed-Logins-By-IP.png)
+### Evidence 04 - Brute-Force Detection Results
 
-## 6. Authentication Event Correlation
+![Brute-Force Detection Results](screenshots/02-Failed-Logins-By-IP.png)
 
-Further investigation focused on the following entities.
+## 9. Authentication Event Correlation
 
-| Field | Observed Value |
+Further investigation focused on the source IP address with the highest number of failed authentication attempts.
+
+### Investigated Entities
+
+| Investigation Field | Observed Value |
 |---|---|
 | Source IP Address | 192.168.1.50 |
-| Account Name | admin |
+| User Account | admin |
 | Destination Host | WIN-SERVER01 |
-| Observed Behavior | Repeated failed logins followed by successful authentication |
+| Investigation Date | November 15, 2026 |
+| Observed Activity | Repeated authentication failures followed by successful authentication |
+| Account Compromise | Not Confirmed |
 
-The authentication investigation screenshot shows 11 visible consecutive failed login events followed by successful authentication involving the same account, source IP address, and destination host.
+### Investigation Timeline
 
-The aggregate search separately reports 12 failed authentication attempts associated with this source IP address.
-
-This pattern warrants further investigation because repeated authentication failures followed by successful authentication may indicate password-guessing activity.
-
-![Authentication Event Correlation](login%20event%20investigation.png)
-
-## 7. Observed Incident Timeline
-
-Date: November 15, 2026
-
-| Time | Observed Activity |
+| Observed Time | Event |
 |---|---|
-| 10:01 AM | First visible failed authentication event |
-| 10:02 AM - 10:10 AM | Continued failed authentication attempts |
-| 10:11 AM | Last visible failed authentication event before success |
-| 10:12 AM | Successful authentication involving the same account, source IP, and host |
+| 10:01 AM - 10:11 AM | 11 visible failed authentication events |
+| 10:12 AM | Successful authentication |
 
-The screenshot contains 11 visible failed authentication events before the successful login.
+The authentication event screenshot shows 11 visible consecutive failed login events followed by successful authentication involving the same source IP address, user account, and destination host.
 
-The aggregate search reports 12 failures for the source IP address.
+The aggregate search separately reports 12 failed authentication events associated with this source IP address.
 
-The exact event sequence and fixed five-minute detection counts require reconciliation against the original CSV dataset. The timezone was not independently verified.
+The difference between the aggregate count and the visible timeline requires reconciliation against the original CSV dataset.
 
-## 8. Suspicious Entities and Observables
+### Analyst Assessment
 
-| Observable Type | Value | Context |
+Repeated authentication failures followed by successful authentication may indicate potential password-guessing activity.
+
+However, legitimate user activity, incorrect passwords, or other authentication-related issues may produce similar patterns.
+
+Additional evidence is required to determine whether the successful authentication was authorized.
+
+### Evidence 05 - Authentication Event Correlation
+
+![Authentication Event Correlation](screenshots/login%20event%20investigation.png)
+
+## 10. SOC Security Monitoring Dashboard
+
+A centralized Splunk dashboard was developed to support authentication monitoring, security event visualization, and initial SOC investigation.
+
+### Dashboard Components
+
+| Dashboard Panel | Purpose |
+|---|---|
+| Failed Login Attempts by Source IP | Identify sources generating repeated failures |
+| Failed Login Attempts Over Time | Identify authentication failure spikes |
+| Successful vs Failed Login Attempts | Compare authentication outcomes |
+| Potential Brute-Force Attack Detection | Identify threshold-matching authentication patterns |
+
+### Evidence 06 - SOC Monitoring Dashboard
+
+![SOC Security Monitoring Dashboard](screenshots/SOC%20Dashboard.png)
+
+### Evidence 07 - Final Detection Dashboard
+
+![Final Detection Dashboard](screenshots/07-Final-Detection-Dashboard.png)
+
+The dashboard provides a centralized view of authentication activity and supports initial security monitoring and investigation workflows.
+
+## 11. Indicators and Investigated Entities
+
+| Indicator Type | Observed Value | Assessment |
 |---|---|---|
-| Source IP Address | 192.168.1.50 | Highest failed login count |
-| User Account | admin | Account associated with repeated failures and success |
-| Destination Host | WIN-SERVER01 | Host associated with authentication activity |
-| Event ID | 4625 | Failed Windows authentication |
+| Source IP | 192.168.1.50 | Highest failed login count |
+| Source IP | 192.168.1.77 | Repeated authentication failures |
+| Source IP | 192.168.1.88 | Repeated authentication failures |
+| Source IP | 192.168.1.60 | Repeated authentication failures |
+| User Account | admin | Prioritized for investigation |
+| User Account | administrator | Repeated authentication failures |
+| User Account | service_account | Repeated authentication failures |
+| User Account | jane | Repeated authentication failures |
+| Destination Host | WIN-SERVER01 | Host associated with investigated authentication activity |
 
-These are suspicious observables within the simulated dataset, not confirmed malicious indicators of compromise.
+These values represent investigated entities within a simulated environment.
 
-## 9. MITRE ATT&CK Mapping
+They should not be treated as confirmed malicious indicators of compromise.
+
+## 12. MITRE ATT&CK Mapping
 
 | Category | Mapping |
 |---|---|
@@ -186,233 +261,209 @@ These are suspicious observables within the simulated dataset, not confirmed mal
 | Potential Sub-technique | Password Guessing |
 | Sub-technique ID | T1110.001 |
 
-The observed behavior is consistent with potential password-guessing activity.
+The observed authentication pattern is consistent with potential password-guessing behavior.
 
-This mapping represents a possible adversary technique and does not establish malicious intent.
+This mapping represents a possible adversary technique and does not confirm malicious intent.
 
-References:
+### MITRE ATT&CK References
 
-- https://attack.mitre.org/techniques/T1110/
-- https://attack.mitre.org/techniques/T1110/001/
+- [Credential Access - TA0006](https://attack.mitre.org/tactics/TA0006/)
+- [Brute Force - T1110](https://attack.mitre.org/techniques/T1110/)
+- [Password Guessing - T1110.001](https://attack.mitre.org/techniques/T1110/001/)
 
-## 10. Severity and Risk Assessment
+## 13. Incident Severity Assessment
 
-| Assessment Field | Result |
+| Assessment Field | Classification |
 |---|---|
 | Suggested Severity | Medium |
-| Investigation Priority | High |
-| Suspicious Authentication | Observed |
-| Malicious Intent | Not Confirmed |
-| Unauthorized Access | Not Confirmed |
+| Investigation Priority | High for the admin account |
+| Potential Impact | Unauthorized account access |
+| Confirmed Impact | Not Established |
 | Account Compromise | Not Confirmed |
-| Business Impact | Not Established |
+| Recommended Action | Further Investigation |
 
 ### Severity Justification
 
-Repeated failed authentication attempts followed by successful authentication increase the potential security risk.
+Repeated authentication failures followed by successful authentication increase the potential security risk.
 
-The admin account warrants prioritized investigation because it may have elevated privileges. However, its actual privileges and the legitimacy of the successful authentication have not been verified.
+The account name admin warrants additional investigation because it may be associated with administrative access.
 
-Severity should be reassessed if additional evidence confirms unauthorized access, privileged account compromise, or other malicious activity.
+However, the actual privileges of the account have not been independently verified.
 
-This severity classification is a proposed lab assessment rather than an organizational incident classification.
+The suggested severity is based on the simulated investigation and would depend on organizational policies, account privileges, asset criticality, and supporting evidence in a production environment.
 
-## 11. Potential Business Impact
+## 14. Potential False Positives
 
-If unauthorized access were confirmed in a production environment, potential consequences could include:
+Repeated authentication failures may result from legitimate activities, including:
 
-- Unauthorized access to organizational systems.
-- Exposure of sensitive information.
-- Misuse of account privileges.
-- Unauthorized system modifications.
-- Lateral movement within the network.
-- Disruption of business operations.
-
-No actual business impact was established in this simulated investigation.
-
-## 12. Potential False Positives
-
-Repeated authentication failures may also result from legitimate activity, including:
-
-- Incorrect password entry.
+- Incorrect passwords entered by legitimate users.
 - Expired passwords.
-- Outdated stored credentials.
 - Misconfigured applications or services.
+- Outdated stored credentials.
 - Automated authentication retries.
-- Legitimate administrative activities.
+- Scheduled administrative activities.
+- Legitimate users experiencing authentication difficulties.
 
-Additional investigation is required to distinguish legitimate authentication failures from malicious activity.
+Additional investigation is required before classifying the observed activity as malicious.
 
-## 13. SOC Monitoring Dashboard
+## 15. Recommended SOC Response
 
-A centralized Splunk dashboard was developed to support authentication monitoring and investigation.
+### Initial Investigation
 
-The dashboard contains four monitoring panels:
+1. Review the affected account's authentication history.
+2. Investigate the source IP address and associated endpoint.
+3. Correlate failed and successful authentication events.
+4. Verify whether the successful authentication was authorized.
+5. Review endpoint telemetry and related security logs.
+6. Confirm the privileges associated with the affected account.
 
-1. Failed Login Attempts by Source IP
-2. Failed Login Attempts Over Time
-3. Successful vs Failed Login Attempts
-4. Potential Brute-Force Attack Detection
+### Conditional Containment Recommendations
 
-![SOC Security Monitoring Dashboard](SOC%20Dashboard.png)
+If additional evidence confirms unauthorized activity:
 
-![Final Detection Dashboard](07-Final-Detection-Dashboard.png)
+1. Escalate the incident to the appropriate SOC or incident response team.
+2. Consider temporarily restricting the affected account according to organizational policy.
+3. Investigate active sessions and revoke unauthorized sessions when appropriate.
+4. Evaluate whether a password reset is required.
+5. Consider endpoint isolation if supporting evidence indicates compromise.
+6. Preserve relevant investigation evidence.
 
-## 14. Investigation Actions Performed
+### Recovery and Prevention Recommendations
 
-- Reviewed Windows authentication events.
-- Filtered failed authentication events using Event ID 4625.
-- Aggregated failed login attempts by source IP address.
-- Analyzed authentication failure trends.
-- Applied threshold-based brute-force detection.
-- Reviewed repeated failures followed by successful authentication.
-- Created dashboard visualizations.
-- Documented investigation findings and supporting evidence.
+- Enforce multi-factor authentication where appropriate.
+- Review account lockout policies.
+- Review privileged account access.
+- Monitor repeated authentication failures.
+- Configure scheduled security alerts.
+- Improve authentication detection and correlation rules.
+- Review password and access management policies.
 
-## 15. Recommended Incident Response Actions
+These actions are recommendations only.
 
-### Identification and Validation
+No production containment, remediation, account restrictions, or endpoint isolation were performed during this simulated investigation.
 
-- Verify the legitimacy of the successful authentication.
-- Review the affected account's authentication history.
-- Investigate the source endpoint.
-- Confirm the account's privileges.
-- Review related endpoint and identity telemetry.
+## 16. Escalation Criteria
 
-### Escalation
+Escalation to a higher-level SOC analyst or incident response team would be appropriate if additional investigation identifies:
 
-- Escalate suspicious findings to a Tier 2 SOC analyst when justified.
-- Provide relevant authentication logs and investigation evidence.
-- Communicate the suspected technique and potential security impact.
-
-### Conditional Containment
-
-If unauthorized activity is confirmed and organizational procedures permit:
-
-- Temporarily restrict or disable the affected account.
-- Revoke suspicious active sessions.
-- Reset compromised credentials.
-- Isolate affected endpoints if necessary.
-- Apply appropriate network restrictions.
-
-### Recovery and Monitoring
-
-- Verify that the affected account and endpoint are secure.
-- Restore authorized access according to organizational procedures.
-- Monitor for recurring suspicious authentication activity.
-- Review and improve detection logic.
-
-These are recommended response actions only. No production containment, eradication, or recovery activities were performed.
-
-## 16. SOC Escalation Summary
-
-| Field | Details |
-|---|---|
-| Escalation Recommendation | Tier 2 SOC Investigation |
-| Reason | Repeated failed authentication followed by successful login |
-| Suggested Severity | Medium |
-| Investigation Priority | High |
-| Primary Source IP | 192.168.1.50 |
-| Account | admin |
-| Host | WIN-SERVER01 |
-| Supporting Evidence | Splunk query results and authentication screenshots |
-| Requested Investigation | Validate successful authentication and review endpoint activity |
-
-Escalation is recommended if similar activity occurs in a production environment and cannot be resolved during initial triage.
-
-No actual escalation was performed in this home lab.
+- Confirmed unauthorized authentication.
+- Confirmed privileged account compromise.
+- Suspicious activity following successful authentication.
+- Evidence of lateral movement.
+- Multiple affected systems or accounts.
+- Suspicious endpoint activity.
+- Evidence of unauthorized access to sensitive information.
 
 ## 17. Detection Limitations
 
 - The investigation uses a simulated CSV-based dataset.
-- Live production authentication telemetry was not available.
-- Fixed five-minute buckets may miss activity across time boundaries.
-- Low-frequency authentication attacks may not meet the configured threshold.
-- The detection query does not automatically correlate failures with subsequent successful authentication.
-- Additional endpoint and identity telemetry was unavailable.
+- Live production security telemetry was not available.
+- Endpoint detection and response telemetry was not available.
 - Account privileges were not independently verified.
-- Exact event timestamps and detection counts require CSV validation.
-- The available evidence does not confirm account compromise.
+- The detection threshold was designed for educational purposes.
+- Fixed five-minute buckets may miss activity across time-bucket boundaries.
+- Low-frequency password-guessing attempts may not meet the detection threshold.
+- The detection query does not automatically correlate failed authentication with subsequent successful authentication.
+- Exact event timestamps and time-bucket counts require reconciliation against the original dataset.
+- The available evidence does not establish unauthorized access or account compromise.
 
-## 18. Lessons Learned
+## 18. Investigation Conclusion
 
-- Authentication failures alone do not establish malicious activity.
-- Successful authentication following repeated failures requires additional context.
-- Detection thresholds should be tuned to organizational authentication patterns.
-- Event correlation is important for effective SOC investigations.
-- Accurate evidence documentation supports incident triage and escalation.
-- Analysts should distinguish observed evidence from assumptions and conclusions.
+The simulated investigation identified repeated authentication failures across four source IP addresses.
 
-## 19. Future Improvements
+The source IP address 192.168.1.50 generated the highest number of failed authentication events.
 
-- Validate the original CSV dataset and event timestamps.
-- Implement rolling-window brute-force detection.
-- Develop automated failed-to-successful authentication correlation.
-- Configure scheduled Splunk alerts.
-- Incorporate additional Windows and endpoint telemetry.
-- Improve detection accuracy through threshold tuning.
-- Document repeatable investigation procedures.
+Threshold-based detection identified five matching authentication failure groups.
 
-## 20. Final Incident Disposition
+Further investigation identified repeated authentication failures followed by successful authentication involving the admin account on WIN-SERVER01.
 
-| Field | Assessment |
+The observed activity is consistent with potential brute-force or password-guessing behavior.
+
+However, additional evidence is required to confirm malicious intent or unauthorized access.
+
+### Final Investigation Disposition
+
+| Field | Final Assessment |
 |---|---|
-| Detection Threshold | Matched |
-| Classification | Suspicious Authentication Activity |
-| Suspected Technique | Potential Brute Force |
-| Malicious Activity | Not Confirmed |
+| Detection Outcome | Potential Brute-Force Activity Identified |
+| Classification | Suspicious Activity |
+| Suggested Severity | Medium |
 | Account Compromise | Not Confirmed |
-| Initial Lab Triage | Completed |
-| Recommended Disposition | Further Investigation |
+| Initial Triage | Completed |
+| Recommended Next Step | Further Investigation |
+| Production Remediation | Not Performed |
 
-## 21. Conclusion
+## 19. Lessons Learned
 
-This investigation demonstrates a foundational SOC Analyst workflow involving security event monitoring, authentication log analysis, threshold-based detection, suspicious activity investigation, dashboard visualization, and incident documentation.
+This investigation demonstrates the importance of:
 
-The investigation identified 31 failed authentication events across four source IP addresses and five threshold-matching detection groups.
+- Monitoring Windows authentication events.
+- Identifying repeated authentication failures.
+- Investigating source IP addresses and user accounts.
+- Applying threshold-based detection logic.
+- Correlating failed and successful authentication activity.
+- Distinguishing suspicious activity from confirmed security incidents.
+- Documenting investigation evidence.
+- Understanding detection limitations.
+- Applying MITRE ATT&CK mapping.
+- Following structured SOC investigation workflows.
 
-Repeated authentication failures followed by successful authentication were observed for the admin account. Additional evidence would be required to determine whether the activity represents unauthorized access.
-
-## 22. Skills Demonstrated
+## 20. Skills Demonstrated
 
 - Security Information and Event Management (SIEM)
 - Splunk Enterprise
 - Search Processing Language (SPL)
 - Windows Authentication Log Analysis
-- Security Monitoring
+- Security Event Monitoring
 - Threat Detection
-- SOC Alert Triage
 - Authentication Event Correlation
+- Threshold-Based Detection
+- SOC Alert Triage
 - Incident Investigation
-- Severity Assessment
+- Incident Severity Assessment
 - MITRE ATT&CK Mapping
-- Incident Documentation
-- Escalation Procedures
 - Security Dashboard Development
+- Incident Response Recommendations
+- Security Investigation Documentation
 
-## Project Documentation
+## 21. Evidence Inventory
 
-[Return to Project README](README.md)
+| Evidence ID | Evidence Description | File |
+|---|---|---|
+| E01 | Failed Authentication Events | [View Evidence](screenshots/brute%20force%20investigation.png) |
+| E02 | Failed Login Counts by Source IP | [View Evidence](screenshots/01-Failed-Login-Events.png) |
+| E03 | Failed Login Bar Chart | [View Evidence](screenshots/03-Failed-Login-Bar-Chart.png) |
+| E04 | Brute-Force Detection Results | [View Evidence](screenshots/02-Failed-Logins-By-IP.png) |
+| E05 | Authentication Event Correlation | [View Evidence](screenshots/login%20event%20investigation.png) |
+| E06 | SOC Monitoring Dashboard | [View Evidence](screenshots/SOC%20Dashboard.png) |
+| E07 | Final Detection Dashboard | [View Evidence](screenshots/07-Final-Detection-Dashboard.png) |
 
 ## Disclaimer
 
-This incident report documents a simulated cybersecurity home lab investigation conducted for educational and professional portfolio development purposes.
+This investigation was conducted in a controlled cybersecurity home lab for educational and professional portfolio development purposes.
 
-The investigation does not represent an actual organizational security incident. All response, escalation, containment, and recovery actions are recommendations unless explicitly identified as performed.
+All findings represent simulated security investigation scenarios.
 
----
+This report does not document an actual organizational security breach or production incident response activity.
 
-## Prepared By
+## Analyst Information
 
 **Fhariyazunnisa Abdul**
 
-M.S. in Management Information Systems
-
+M.S. in Management Information Systems  
 Auburn University at Montgomery
 
-Aspiring SOC Analyst | Cybersecurity | Threat Detection | Security Monitoring
+Aspiring SOC Analyst | Cybersecurity | Security Monitoring | Threat Detection
+
+### Professional Links
 
 - [Portfolio](https://fhariyaz0802-dev.github.io/portfolio-site/)
+- [LinkedIn](https://www.linkedin.com/in/fhariyazunnisa/)
 - [GitHub](https://github.com/fhariyaz0802-dev)
 - [TryHackMe](https://tryhackme.com/p/fhariyazabdul)
+
+---
+
+[Return to Project Overview](./README.md)
+
 
