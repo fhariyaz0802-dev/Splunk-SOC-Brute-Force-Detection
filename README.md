@@ -346,6 +346,8 @@ This repository includes reusable SPL queries for Windows authentication monitor
 Splunk-SOC-Brute-Force-Detection/
 ├── README.md
 ├── incident-report.md
+├── queries/
+│   └── splunk-detection-queries.md
 └── screenshots/
     ├── 01-Failed-Login-Events.png
     ├── 02-Failed-Logins-By-IP.png
@@ -354,6 +356,8 @@ Splunk-SOC-Brute-Force-Detection/
     ├── SOC Dashboard.png
     ├── brute force investigation.png
     └── login event investigation.png
+```
+
 ```
 
 The repository contains project documentation, investigation evidence, dashboard screenshots, and a structured SOC incident investigation report.
